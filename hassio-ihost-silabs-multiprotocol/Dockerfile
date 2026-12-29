@@ -71,6 +71,7 @@ FROM --platform=linux/amd64 cross-builder-${BUILD_ARCH} AS cpcd-builder
 
 ARG CPCD_VERSION
 ENV CPCD_DIR=/usr/src/cpc-daemon
+COPY cpcd-patches/tcp-flow-control.patch /tmp/
 RUN \
     set -x \
     && apt-get install -y --no-install-recommends \
@@ -79,6 +80,7 @@ RUN \
        "libmbedtls21:${DEBIAN_ARCH}" \
     && git clone --depth 1 -b "${CPCD_VERSION}" \
        https://github.com/SiliconLabs/cpc-daemon.git \
+    && git -C "$CPCD_DIR" apply /tmp/tcp-flow-control.patch \
     && mkdir $CPCD_DIR/build && cd $CPCD_DIR/build \
     && cmake ../ \
        -DCMAKE_TOOLCHAIN_FILE=../debian.cmake \

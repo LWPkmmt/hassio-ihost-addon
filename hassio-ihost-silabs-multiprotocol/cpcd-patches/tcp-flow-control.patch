@@ -1,0 +1,13 @@
+diff --git a/server_core/server_core.c b/server_core/server_core.c
+index 8ac7e8b..a01a606 100644
+--- a/server_core/server_core.c
++++ b/server_core/server_core.c
+@@ -787,5 +787,7 @@ static void exit_server_core(void)
+ static void capabilities_checks(void)
+ {
+-  if ((config.bus == UART) && (config.uart_hardflow != (bool)(capabilities & CPC_CAPABILITIES_UART_FLOW_CONTROL_MASK))) {
++  // The TCP bridge uses a PTY. Hardware flow control belongs to the remote UART.
++  if ((config.bus == UART) && (strcmp(config.uart_file, "/tmp/ttyCPC") != 0) &&
++      (config.uart_hardflow != (bool)(capabilities & CPC_CAPABILITIES_UART_FLOW_CONTROL_MASK))) {
+     FATAL("UART flow control configuration mismatch between CPCd (%s) and Secondary (%s)",
+           config.uart_hardflow ? "enabled" : "disabled",
