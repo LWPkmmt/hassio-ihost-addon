@@ -33,7 +33,7 @@ serial port (like ZBDongle-E,iHost MG21 chip or most USB based wireless adapters
 
 Once the firmware is loaded follow the following steps:
 
-1. Select the correct `device` in the add-on configuration tab and press `Save`.
+1. Set `network_device` to `host:port` for TCP or select the correct serial `device` in the add-on configuration tab and press `Save`.
 2. Start the add-on.
 
 **NOTE:** the Web frontend is only accessible when OpenThread is enabled (see below).
@@ -92,10 +92,10 @@ Add-on configuration:
 
 | Configuration      | Description                                            |
 |--------------------|--------------------------------------------------------|
-| device (mandatory) | Serial service where the Silicon Labs radio is attached |
+| device (UART only) | Serial service where the Silicon Labs radio is attached |
 | baudrate           | Serial port baudrate (depends on firmware)   |
 | flow_control       | If hardware flow control should be enabled (depends on firmware) |
-| network_device     | Host and port where CPC daemon can find the Silicon Labs radio (takes precedence over device) |
+| network_device     | Host and port where CPC daemon can find the Silicon Labs radio (ignores serial device, baudrate and hardware flow control) |
 | cpcd_trace         | Co-Processor Communication tracing (trace in log)      |
 | otbr_enable        | Enable OpenThread BorderRouter                         |
 | otbr_log_level     | Set the log level of the OpenThread BorderRouter Agent     |

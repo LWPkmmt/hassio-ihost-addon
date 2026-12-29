@@ -10,31 +10,32 @@ declare baudrate
 declare flow_control
 declare cpcd_trace
 
-if ! bashio::config.has_value 'device'; then
-    bashio::log.fatal "No serial port device set!"
-    bashio::exit.nok
-fi
-device=$(bashio::config 'device')
-
 if bashio::config.has_value 'network_device'; then
+    # socat provides a pseudo-terminal. The remote bridge owns the UART.
     device="/tmp/ttyCPC"
-fi
-
-baudrate=$(bashio::config 'baudrate')
-if [ -f /tmp/known-baudrate ]; then
-    baudrate=$(cat /tmp/known-baudrate)
-    bashio::log.info "Using known baudrate of ${baudrate} for cpcd!"
-elif bashio::config.has_value 'baudrate'; then
-    baudrate=$(bashio::config 'baudrate')
+    baudrate=115200
+    flow_control=false
 else
-    bashio::log.fatal "No serial port baudrate set!"
-    bashio::exit.nok
-fi
+    if ! bashio::config.has_value 'device'; then
+        bashio::log.fatal "Configure a serial device or network_device (host:port)."
+        bashio::exit.nok
+    fi
+    device=$(bashio::config 'device')
+    if [ -f /tmp/known-baudrate ]; then
+        baudrate=$(cat /tmp/known-baudrate)
+        bashio::log.info "Using known baudrate of ${baudrate} for cpcd!"
+    elif bashio::config.has_value 'baudrate'; then
+        baudrate=$(bashio::config 'baudrate')
+    else
+        bashio::log.fatal "No serial port baudrate set!"
+        bashio::exit.nok
+    fi
 
-if  ! bashio::config.has_value 'flow_control'; then
-    flow_control="false"
-else
-    flow_control=$(bashio::config 'flow_control')
+    if ! bashio::config.has_value 'flow_control'; then
+        flow_control="false"
+    else
+        flow_control=$(bashio::config 'flow_control')
+    fi
 fi
 
 if  ! bashio::config.has_value 'cpcd_trace'; then

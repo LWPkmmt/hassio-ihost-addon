@@ -13,8 +13,8 @@ configuration:
   network_device:
     name: Network Device
     description: >-
-      Host and Port when connecting to a device via sockets (takes precedence
-      over above configuration).
+      TCP host:port. Leave the serial device empty. TCP ignores the baudrate
+      and hardware flow control.
   autoflash_firmware:
     name: Automatically flash firmware
     description: >-
