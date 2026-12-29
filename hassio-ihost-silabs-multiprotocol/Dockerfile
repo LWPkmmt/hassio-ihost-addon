@@ -102,9 +102,13 @@ RUN \
        python3-pip \
        openjdk-21-jre \
        git-lfs \
-       unzip \
-    && curl -O https://www.silabs.com/documents/login/software/slc_cli_linux.zip \
-    && unzip slc_cli_linux.zip \
+       unzip
+
+COPY slc_cli_linux.zip /tmp/slc_cli_linux.zip
+
+RUN \
+    set -x \
+    && unzip /tmp/slc_cli_linux.zip \
     && cd slc_cli/ && chmod +x slc
  
 ENV PATH="/usr/src/slc_cli/:$PATH"
@@ -112,7 +116,7 @@ ENV PATH="/usr/src/slc_cli/:$PATH"
 RUN \
     set -x \
     && git clone --depth 1 -b ${GECKO_SDK_VERSION} \
-        https://github.com/SiliconLabs/simplicity_sdk.git gecko_sdk
+        https://github.com/SiliconLabsSoftware/sisdk-release.git gecko_sdk
 
 # zigbeed links against libcpc.so
 COPY --from=cpcd-builder /usr/local/ /usr/${DEBIAN_CROSS_PREFIX}/
@@ -130,14 +134,14 @@ RUN \
         fi \
     && GECKO_SDK=$(pwd) \
     && slc signature trust --sdk=${GECKO_SDK} \
-    && cd protocol/zigbee \
+    && cd zigbee_app \
     && slc generate \
        --sdk=${GECKO_SDK} \
        --with="${SLC_ARCH}" \
-       --project-file=$(pwd)/app/projects/zigbeed/zigbeed.slcp \
-       --export-destination=$(pwd)/app/projects/zigbeed/output \
+       --project-file=$(pwd)/zigbeed/zigbeed.slcp \
+       --export-destination=$(pwd)/zigbeed/output \
        --copy-proj-sources \
-    && cd app/projects/zigbeed/output \
+    && cd zigbeed/output \
     && make -f zigbeed.Makefile \
         AR="${DEBIAN_CROSS_PREFIX}-ar" \
         CC="${DEBIAN_CROSS_PREFIX}-gcc" \
@@ -160,20 +164,19 @@ RUN \
 
 
 COPY --from=zigbeed-builder \
-     /usr/src/gecko_sdk/util/third_party/ot-br-posix /usr/src/ot-br-posix
+     /usr/src/gecko_sdk/openthread_forks/util/third_party/ot-br-posix /usr/src/ot-br-posix
 COPY --from=zigbeed-builder \
-     /usr/src/gecko_sdk/util/third_party/openthread /usr/src/openthread
+     /usr/src/gecko_sdk/openthread_forks/util/third_party/openthread /usr/src/openthread
 COPY --from=zigbeed-builder \
-     /usr/src/gecko_sdk/protocol/openthread/platform-abstraction/posix/ /usr/src/silabs-vendor-interface
+     /usr/src/gecko_sdk/thread/platform-abstraction/posix/ /usr/src/silabs-vendor-interface
 COPY --from=zigbeed-builder \
-     /usr/src/gecko_sdk/protocol/openthread/platform-abstraction/posix/openthread-core-silabs-posix-config.h /usr/src/openthread/src/posix/platform/openthread-core-silabs-posix-config.h
+     /usr/src/gecko_sdk/thread/platform-abstraction/posix/openthread-core-silabs-posix-config.h /usr/src/openthread/src/posix/platform/openthread-core-silabs-posix-config.h
 COPY --from=zigbeed-builder \
-     /usr/src/gecko_sdk/protocol/openthread /usr/src/protocol/openthread
+     /usr/src/gecko_sdk/thread /usr/src/protocol/openthread
 COPY --from=zigbeed-builder \
-     /usr/src/gecko_sdk/protocol/zigbee/app/projects/zigbeed/output/build/debug/zigbeed /usr/local/bin
+     /usr/src/gecko_sdk/zigbee_app/zigbeed/output/build/debug/zigbeed /usr/local/bin
 COPY --from=cpcd-builder /usr/local/ /usr/local/
 
-COPY rootfs /
 
 ENV BORDER_ROUTING=1
 ENV BACKBONE_ROUTER=1
@@ -210,9 +213,11 @@ RUN \
        netcat-openbsd \
        sudo \
     && cd ot-br-posix \
-    && ln -s ../../../openthread/ third_party/openthread/repo \
+    && rm -rf third_party/openthread/repo && ln -s ../../../openthread/ third_party/openthread/repo \
     && chmod +x ./script/* \
-    && RELEASE=1 REFERENCE_DEVICE=1 BACKBONE_ROUTER=1 NAT64=1 DNS64=1 ./script/bootstrap \
+    && RELEASE=1 REFERENCE_DEVICE=1 BACKBONE_ROUTER=1 NAT64=1 DNS64=1 ./script/bootstrap
+
+RUN cd ot-br-posix \
     # Mimic rt_tables_install \
     && mkdir -p /etc/iproute2/rt_tables.d \
     && echo "88 openthread" > /etc/iproute2/rt_tables.d/openthread.conf \
@@ -221,7 +226,9 @@ RUN \
         -DBUILD_TESTING=OFF \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DOTBR_FEATURE_FLAGS=ON \
-        -DOTBR_DNSSD_DISCOVERY_PROXY=ON \
+        -DOTBR_OT_DISCOVERY_PROXY=ON \
+        -DOTBR_OT_SRP_ADV_PROXY=OFF \
+        -DOTBR_DNSSD_DISCOVERY_PROXY=OFF \
         -DOTBR_SRP_ADVERTISING_PROXY=ON \
         -DOTBR_INFRA_IF_NAME=eth0 \
         -DOTBR_MDNS=mDNSResponder \
@@ -259,7 +266,9 @@ RUN \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/src/* \
     && ldconfig \
-    && touch /accept_silabs_msla 
+    && touch /accept_silabs_msla
+
+COPY rootfs /
 
 ENV \
     S6_STAGE2_HOOK=/etc/s6-overlay/scripts/enable-check.sh

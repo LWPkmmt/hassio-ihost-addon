@@ -1,7 +1,7 @@
-diff --git a/protocol/zigbee/app/projects/zigbeed/zigbeed.slcp b/protocol/zigbee/app/projects/zigbeed/zigbeed.slcp
+diff --git a/zigbee_app/zigbeed/zigbeed.slcp b/zigbee_app/zigbeed/zigbeed.slcp
 index 26063dde5..4e0a3f679 100644
---- a/protocol/zigbee/app/projects/zigbeed/zigbeed.slcp
-+++ b/protocol/zigbee/app/projects/zigbeed/zigbeed.slcp
+--- a/zigbee_app/zigbeed/zigbeed.slcp
++++ b/zigbee_app/zigbeed/zigbeed.slcp
 @@ -18,7 +18,7 @@ component:
    - id: zigbee_xncp
    - id: toolchain_gcc

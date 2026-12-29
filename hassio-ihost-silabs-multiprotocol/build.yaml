@@ -5,4 +5,4 @@ build_from:
   amd64: ghcr.io/home-assistant/amd64-base-debian:trixie
 args:
   CPCD_VERSION: v4.6.1
-  GECKO_SDK_VERSION: v2024.12.1-0
+  GECKO_SDK_VERSION: v2026.12.0
